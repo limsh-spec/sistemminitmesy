@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Laporan Minit Mesyuarat JKU — Hospital Baling</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0c3b66;
+      --accent: #0ea5e9;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Top App Toolbar */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f2942;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .app-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .app-brand span {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+
+    .btn-print {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-print:hover { background: #15803d; }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .btn-ghost.active {
+      background: #fff;
+      color: #0f2942;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    .btn-danger-soft:hover { background: #fecaca; }
+
+    .btn-add {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .btn-add:hover { background: #dbeafe; }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 1120px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+    }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Section Navigation Pills */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .nav-pill {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-pill:hover {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    /* Editor Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      background: #f8fafc;
+      border-radius: var(--radius) var(--radius) 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f2942;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Attendance Table */
+    .att-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge-hadir { background: var(--success-bg); color: var(--success); }
+    .badge-turut { background: #e0f2fe; color: #0369a1; }
+    .badge-tidak { background: var(--danger-bg); color: var(--danger); }
+
+    .att-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .att-row {
+      display: grid;
+      grid-template-columns: 34px 1.2fr 1.2fr 0.7fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      background: #fcfcfd;
+    }
+
+    @media (max-width: 860px) {
+      .att-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .att-num {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .status-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .status-btn {
+      border: none;
+      background: #fff;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      border-right: 1px solid var(--border-light);
+      font-family: inherit;
+    }
+    .status-btn:last-child { border-right: none; }
+    .status-btn.active-hadir { background: var(--success); color: #fff; }
+    .status-btn.active-turut { background: #0284c7; color: #fff; }
+    .status-btn.active-tidak { background: var(--danger); color: #fff; }
+
+    /* Sub-block cards inside Agenda */
+    .sub-block {
+      border: 1px solid var(--border-light);
+      border-left: 4px solid #0284c7;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .sub-block-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .item-box {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .item-label {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: #0f4c81;
+    }
+
+    .format-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .fmt-btn {
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .fmt-btn:hover { background: #e2e8f0; }
+
+    /* Editable Data Tables (5.1 & 5.2) */
+    .edit-table-wrap {
+      overflow-x: auto;
+    }
+
+    .edit-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .edit-table th, .edit-table td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      vertical-align: top;
+    }
+
+    .edit-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      font-size: 12.5px;
+    }
+
+    .edit-table td textarea {
+      min-height: 44px;
+      font-size: 13px;
+      padding: 5px 7px;
+    }
+
+    /* Preview / Print Sheet Styling */
+    .preview-wrapper {
+      display: none;
+      overflow-x: auto;
+    }
+    .preview-wrapper.active {
+      display: block;
+    }
+    .editor-wrapper.hidden {
+      display: none;
+    }
+
+    .print-tip {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #713f12;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Exact A4 Document Representation (matches Minit MESY JKU BIL 32026.pdf) */
+    .doc-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #fff;
+      padding: 22mm 24mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.32;
+      color: #000;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 11.5pt;
+      line-height: 1.35;
+      margin-bottom: 14pt;
+    }
+
+    .doc-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8pt;
+      font-size: 11pt;
+    }
+    .doc-meta td {
+      padding: 1.5pt 0;
+      vertical-align: top;
+    }
+    .doc-meta td:first-child { width: 78pt; }
+    .doc-meta td:nth-child(2) { width: 16pt; }
+
+    .doc-hr {
+      border: none;
+      border-top: 1pt solid #000;
+      margin: 6pt 0 14pt 0;
+    }
+
+    .doc-att-heading {
+      font-weight: bold;
+      text-decoration: underline;
+      margin-left: 36pt;
+      margin-top: 12pt;
+      margin-bottom: 10pt;
+    }
+
+    .doc-att-item {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 8pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .doc-att-num {
+      width: 36pt;
+      flex-shrink: 0;
+    }
+    .doc-att-main {
+      flex: 1;
+    }
+    .doc-att-line1 {
+      display: flex;
+      justify-content: space-between;
+      gap: 12pt;
+    }
+    .doc-att-role {
+      width: 110pt;
+      flex-shrink: 0;
+      text-align: left;
+    }
+
+    .doc-agenda-title {
+      font-weight: bold;
+      text-decoration: underline;
+      margin-bottom: 12pt;
+    }
+
+    .print-frame {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .print-frame > thead,
+    .print-frame > tfoot {
+      display: none;
+    }
+    .print-frame > tbody > tr > td {
+      padding: 0;
+    }
+    .print-frame-agenda {
+      margin-top: 22pt;
+      padding-top: 18pt;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .doc-sec {
+      display: flex;
+      align-items: flex-start;
+      font-weight: bold;
+      margin-top: 11pt;
+      margin-bottom: 7pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .doc-sec-num {
+      width: 32pt;
+      flex-shrink: 0;
+    }
+    .doc-sec-text { flex: 1; }
+
+    .doc-subsec {
+      display: flex;
+      align-items: flex-start;
+      font-weight: bold;
+      margin-left: 32pt;
+      margin-top: 8pt;
+      margin-bottom: 6pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .doc-subsec-num {
+      width: 32pt;
+      flex-shrink: 0;
+    }
+    .doc-subsec-text { flex: 1; }
+    .doc-subsec-ref {
+      font-weight: normal;
+      margin-top: 1pt;
+    }
+
+    .doc-p-row {
+      display: flex;
+      align-items: flex-start;
+      margin-left: 32pt;
+      margin-bottom: 7pt;
+      text-align: justify;
+    }
+    .doc-p-row.lvl2 {
+      margin-left: 64pt;
+    }
+    .doc-p-row.lvl3 {
+      margin-left: 96pt;
+    }
+    .doc-p-num {
+      width: 34pt;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .doc-p-row.lvl2 .doc-p-num { width: 38pt; }
+    .doc-p-row.lvl3 .doc-p-num { width: 44pt; }
+    .doc-p-body { flex: 1; }
+
+    .doc-p-body ul {
+      margin: 4pt 0 4pt 18pt;
+      padding: 0;
+    }
+
+    .doc-tindakan {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 3pt;
+      margin-bottom: 9pt;
+    }
+
+    .doc-table-title {
+      font-weight: bold;
+      margin-left: 32pt;
+      margin-top: 8pt;
+      margin-bottom: 7pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .doc-quota-table {
+      width: calc(100% - 26pt);
+      margin-left: 26pt;
+      border-collapse: collapse;
+      margin-bottom: 12pt;
+      font-size: 10.5pt;
+    }
+    .doc-quota-table th, .doc-quota-table td {
+      border: 1pt solid #000;
+      padding: 5pt 6pt;
+      vertical-align: top;
+    }
+    .doc-quota-table th {
+      text-align: center;
+      vertical-align: middle;
+      font-weight: bold;
+    }
+    .doc-quota-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .doc-quota-table thead { display: table-header-group; }
+
+    .doc-penangguhan {
+      margin-left: 32pt;
+      margin-bottom: 16pt;
+    }
+
+    .doc-sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      font-size: 10.5pt;
+    }
+    .doc-sig-table td {
+      width: 33.33%;
+      border: 1pt solid #000;
+      padding: 7pt 8pt;
+      vertical-align: top;
+    }
+    .doc-sig-top {
+      text-align: center;
+      border-bottom: none !important;
+    }
+    .doc-sig-space {
+      height: 44pt;
+    }
+    .doc-sig-date {
+      border-top: none !important;
+      text-align: left;
+      padding-top: 8pt !important;
+    }
+
+    /* PRINT MEDIA RULES */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .app-topbar,
+      .editor-wrapper,
+      .print-tip,
+      .no-print {
+        display: none !important;
+      }
+
+      .app-shell {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .preview-wrapper {
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .doc-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .print-frame {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      .print-frame > thead {
+        display: table-header-group !important;
+      }
+      .print-frame > tfoot {
+        display: table-footer-group !important;
+      }
+      .print-frame-spacer {
+        height: 20mm !important;
+      }
+      .print-frame > tbody > tr > td {
+        padding: 0 22mm !important;
+      }
+      .print-frame-agenda {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-topbar">
+    <div class="app-brand">
+      <h1>Sistem Laporan Minit Mesyuarat JKU</h1>
+      <span>Jawatankuasa Ubat dan Terapeutik — Hospital Baling</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn btn-ghost active" id="btnModeEdit" onclick="setMode('edit')">1. Editor Minit</button>
+      <button class="btn btn-ghost" id="btnModePreview" onclick="setMode('preview')">2. Pratonton A4</button>
+      <button class="btn btn-print" onclick="printAsPdf()">Cetak / Simpan PDF</button>
+      <button class="btn btn-ghost" onclick="exportJsonFile()" title="Simpan fail draf .json ke komputer">Simpan Draf (.json)</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFileInput').click()" title="Buka fail .json yang pernah disimpan">Buka Fail (.json)</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importJsonFile(event)" />
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- EDITOR MODE -->
+    <div id="editorWrapper" class="editor-wrapper">
+      <div class="status-banner">
+        <div>
+          <span class="save-pill" id="saveStatus">Auto-simpan aktif</span>
+          <span style="margin-left:8px; color:var(--muted);">Semua suntingan disimpan automatik dalam pelayar. Gunakan <strong>**teks**</strong> untuk tebal dan <strong>*teks*</strong> untuk condong.</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="loadTemplateBlank()">Reset Templat Kosong</button>
+          <button class="btn btn-outline btn-sm" onclick="loadSampleBil3()">Muat Contoh Bil 3/2026</button>
+        </div>
+      </div>
+
+      <nav class="section-nav">
+        <a class="nav-pill" href="#sec-meta">Maklumat Mesyuarat</a>
+        <a class="nav-pill" href="#sec-kehadiran">Kehadiran Ahli</a>
+        <a class="nav-pill" href="#sec-1">1. Perutusan</a>
+        <a class="nav-pill" href="#sec-2">2. Pengesahan Minit</a>
+        <a class="nav-pill" href="#sec-3">3. Perkara Berbangkit</a>
+        <a class="nav-pill" href="#sec-4">4. Perbincangan</a>
+        <a class="nav-pill" href="#sec-5">5. Jadual Ubat Baru &amp; Kuota</a>
+        <a class="nav-pill" href="#sec-6">6. UKK &amp; Sampel</a>
+        <a class="nav-pill" href="#sec-7">7. ADR &amp; ME</a>
+        <a class="nav-pill" href="#sec-8">8. Hal-Hal Lain</a>
+        <a class="nav-pill" href="#sec-9">9. Penangguhan &amp; Tandatangan</a>
+      </nav>
+
+      <!-- MAKLUMAT ASAS -->
+      <section class="card" id="sec-meta">
+        <div class="card-header">
+          <h2>Maklumat Mesyuarat</h2>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field">
+              <label>Bilangan / Tahun JKU (cth: 1/2027)</label>
+              <input type="text" id="metaBil" placeholder=".../..." oninput="updateField('meta.bil', this.value)" />
+            </div>
+            <div class="field">
+              <label>Masa</label>
+              <input type="text" id="metaMasa" placeholder="cth: 2.30 petang – 4.50 petang" oninput="updateField('meta.masa', this.value)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label>Pilih Tarikh (Auto isi Hari) atau Taip Manual</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <input type="date" id="metaDatePicker" style="width:145px; flex-shrink:0;" onchange="applyDatePicker(this.value)" />
+                <input type="text" id="metaTarikh" style="flex:1; min-width:190px;" placeholder="cth: 25 November 2026 (Isnin)" oninput="updateField('meta.tarikh', this.value)" />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Tempat</label>
+              <input type="text" id="metaTempat" oninput="updateField('meta.tempat', this.value)" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KEHADIRAN AHLI -->
+      <section class="card" id="sec-kehadiran">
+        <div class="card-header">
+          <div>
+            <h2>Pengesahan Kehadiran Ahli Mesyuarat</h2>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Klik status <strong>Hadir</strong> / <strong>Turut Hadir</strong> / <strong>Tidak Hadir</strong> untuk mengesahkan kehadiran. Anda juga boleh edit nama/jawatan atau tambah ahli baharu.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="att-summary" id="attSummary"></div>
+            <button class="btn btn-add btn-sm" onclick="addMember('hadir')">+ Tambah Ahli</button>
+            <button class="btn btn-add btn-sm" onclick="addMember('turut')">+ Tambah Turut Hadir</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="att-list" id="attList"></div>
+        </div>
+      </section>
+
+      <!-- 1. PERUTUSAN PENGERUSI -->
+      <section class="card" id="sec-1">
+        <div class="card-header">
+          <h2>1. PERUTUSAN PENGERUSI</h2>
+          <button class="btn btn-add btn-sm" onclick="addSimpleItem('sec1')">+ Tambah Perkara (1.x)</button>
+        </div>
+        <div class="card-body" id="sec1Body"></div>
+      </section>
+
+      <!-- 2. PENGESAHAN MINIT MESYUARAT -->
+      <section class="card" id="sec-2">
+        <div class="card-header">
+          <h2>2. PENGESAHAN MINIT MESYUARAT</h2>
+          <button class="btn btn-add btn-sm" onclick="addSimpleItem('sec2')">+ Tambah Perkara (2.x)</button>
+        </div>
+        <div class="card-body" id="sec2Body"></div>
+      </section>
+
+      <!-- 3. PERKARA BERBANGKIT DAN MAKLUM BALAS -->
+      <section class="card" id="sec-3">
+        <div class="card-header">
+          <h2>3. PERKARA BERBANGKIT DAN MAKLUM BALAS</h2>
+          <button class="btn btn-add btn-sm" onclick="addSec3Topic()">+ Tambah Tajuk Berbangkit (3.x)</button>
+        </div>
+        <div class="card-body">
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-label">3.1. Pendahuluan Maklum Balas</span>
+            </div>
+            <textarea id="sec3Intro" oninput="updateField('sec3Intro', this.value)"></textarea>
+          </div>
+          <div id="sec3Topics"></div>
+        </div>
+      </section>
+
+      <!-- 4. PERBINCANGAN DAN PEMBENTANGAN -->
+      <section class="card" id="sec-4">
+        <div class="card-header">
+          <h2>4. PERBINCANGAN DAN PEMBENTANGAN</h2>
+          <button class="btn btn-add btn-sm" onclick="addSec4Sub()">+ Tambah Tajuk Pembentangan (4.x)</button>
+        </div>
+        <div class="card-body" id="sec4Body"></div>
+      </section>
+
+      <!-- 5. PERMOHONAN UBAT BARU & PERTAMBAHAN UBAT KUOTA -->
+      <section class="card" id="sec-5">
+        <div class="card-header">
+          <h2>5. PERMOHONAN UBAT BARU &amp; PERTAMBAHAN UBAT KUOTA</h2>
+        </div>
+        <div class="card-body">
+          <!-- 5.1 Table -->
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>5.1 PERMOHONAN UBAT BARU</strong>
+              <button class="btn btn-add btn-sm" onclick="addQuotaRow('table51')">+ Tambah Baris</button>
+            </div>
+            <div class="edit-table-wrap">
+              <table class="edit-table">
+                <thead>
+                  <tr>
+                    <th style="width:45px;">Bil</th>
+                    <th>Nama Ubat</th>
+                    <th style="width:140px;">Jabatan Memohon</th>
+                    <th style="width:140px;">Kuota Dipohon</th>
+                    <th style="width:150px;">Kuota Diluluskan</th>
+                    <th style="width:70px;">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="table51Body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5.2 Table -->
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>5.2 PERMOHONAN PERTAMBAHAN KUOTA</strong>
+              <button class="btn btn-add btn-sm" onclick="addQuotaRow('table52')">+ Tambah Baris</button>
+            </div>
+            <div class="edit-table-wrap">
+              <table class="edit-table">
+                <thead>
+                  <tr>
+                    <th style="width:45px;">Bil</th>
+                    <th>Nama Ubat</th>
+                    <th style="width:140px;">Jabatan Memohon</th>
+                    <th style="width:150px;">Pertambahan Kuota Dipohon</th>
+                    <th style="width:150px;">Kuota Diluluskan</th>
+                    <th style="width:70px;">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="table52Body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5.1.1 Notes -->
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>Catatan &amp; Keputusan Permohonan (5.1.x)</strong>
+              <button class="btn btn-add btn-sm" onclick="addSimpleItem('sec5Notes')">+ Tambah Catatan</button>
+            </div>
+            <div id="sec5NotesBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. UKK & UBAT SAMPEL -->
+      <section class="card" id="sec-6">
+        <div class="card-header">
+          <h2>6. PEMBENTANGAN PERMOHONAN UBAT KELULUSAN KHAS (UKK) &amp; UBAT SAMPEL</h2>
+          <button class="btn btn-add btn-sm" onclick="addSimpleItem('sec6')">+ Tambah Perkara (6.x)</button>
+        </div>
+        <div class="card-body">
+          <div id="sec6Body"></div>
+          <div class="field" style="margin-top:8px;">
+            <label>Label Tindakan / Makluman (kanan)</label>
+            <input type="text" id="sec6Action" oninput="updateField('sec6Action', this.value)" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ADR & MEDICATION ERROR -->
+      <section class="card" id="sec-7">
+        <div class="card-header">
+          <h2>7. PEMBENTANGAN ADVERSE DRUG REACTION (ADR) &amp; MEDICATION ERROR</h2>
+          <button class="btn btn-add btn-sm" onclick="addSimpleItem('sec7')">+ Tambah Perkara (7.x)</button>
+        </div>
+        <div class="card-body">
+          <div id="sec7Body"></div>
+          <div class="field" style="margin-top:8px;">
+            <label>Label Tindakan / Makluman (kanan)</label>
+            <input type="text" id="sec7Action" oninput="updateField('sec7Action', this.value)" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. HAL-HAL LAIN -->
+      <section class="card" id="sec-8">
+        <div class="card-header">
+          <h2>8. HAL-HAL LAIN</h2>
+          <button class="btn btn-add btn-sm" onclick="addSec8Topic()">+ Tambah Tajuk Hal-Hal Lain (8.x)</button>
+        </div>
+        <div class="card-body" id="sec8Body"></div>
+      </section>
+
+      <!-- 9. PENANGGUHAN & TANDATANGAN -->
+      <section class="card" id="sec-9">
+        <div class="card-header">
+          <h2>9. PENANGGUHAN MESYUARAT &amp; TANDATANGAN</h2>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label>Ayat Penangguhan Mesyuarat</label>
+            <input type="text" id="sec9Text" oninput="updateField('sec9Text', this.value)" />
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border-light); margin:14px 0;" />
+          <div class="grid-3">
+            <div class="sub-block" style="margin-bottom:0;">
+              <strong>Disediakan oleh:</strong>
+              <div class="field" style="margin-top:8px;"><label>Nama</label><input type="text" id="sig1Name" oninput="updateField('sig.0.name', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 1</label><input type="text" id="sig1Role1" oninput="updateField('sig.0.role1', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 2</label><input type="text" id="sig1Role2" oninput="updateField('sig.0.role2', this.value)" /></div>
+              <div class="field" style="margin-bottom:0;"><label>Tarikh</label><input type="text" id="sig1Date" oninput="updateField('sig.0.date', this.value)" /></div>
+            </div>
+            <div class="sub-block" style="margin-bottom:0;">
+              <strong>Disemak oleh:</strong>
+              <div class="field" style="margin-top:8px;"><label>Nama</label><input type="text" id="sig2Name" oninput="updateField('sig.1.name', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 1</label><input type="text" id="sig2Role1" oninput="updateField('sig.1.role1', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 2</label><input type="text" id="sig2Role2" oninput="updateField('sig.1.role2', this.value)" /></div>
+              <div class="field" style="margin-bottom:0;"><label>Tarikh</label><input type="text" id="sig2Date" oninput="updateField('sig.1.date', this.value)" /></div>
+            </div>
+            <div class="sub-block" style="margin-bottom:0;">
+              <strong>Disahkan oleh:</strong>
+              <div class="field" style="margin-top:8px;"><label>Nama</label><input type="text" id="sig3Name" oninput="updateField('sig.2.name', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 1</label><input type="text" id="sig3Role1" oninput="updateField('sig.2.role1', this.value)" /></div>
+              <div class="field"><label>Jawatan Baris 2</label><input type="text" id="sig3Role2" oninput="updateField('sig.2.role2', this.value)" /></div>
+              <div class="field" style="margin-bottom:0;"><label>Tarikh</label><input type="text" id="sig3Date" oninput="updateField('sig.2.date', this.value)" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div style="text-align:center; margin-top:20px;">
+        <button class="btn btn-primary" onclick="setMode('preview')">Lihat Pratonton A4</button>
+        <button class="btn btn-print" onclick="printAsPdf()">Cetak / Simpan sebagai PDF</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW / PRINT MODE -->
+    <div id="previewWrapper" class="preview-wrapper">
+      <div class="print-tip">
+        <span><strong>Tip Simpan PDF:</strong> Klik butang <em>Cetak / Simpan PDF</em> (atau tekan <code>Ctrl+P</code>), pilih Destination <strong>Save as PDF</strong> (atau <em>Microsoft Print to PDF</em>) dan Saiz Kertas <strong>A4</strong>. Header/footer URL pelayar telah dinyahaktifkan secara automatik.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="setMode('edit')">Kembali ke Editor</button>
+          <button class="btn btn-print btn-sm" onclick="printAsPdf()">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+      <div id="docSheet" class="doc-sheet"></div>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'jku_baling_minutes_v1';
+
+    function defaultMembers() {
+      return [
+        { name: 'Dr Selvanaayagam Shanmuganathan', pos: 'Pengarah Hospital', role: 'Pengerusi', status: 'hadir' },
+        { name: 'Dr. Azhani Haliyati Binti Abdul Yamin', pos: 'Timbalan Pengarah I Hospital Baling', role: '', status: 'hadir' },
+        { name: 'Dr Hanisah Binti Taib', pos: 'Ketua Penolong Pengarah Kanan Hospital Baling', role: '', status: 'hadir' },
+        { name: 'Dr Noor Fariha Binti Mohd Tubillah', pos: 'Ketua Jabatan Perubatan Am', role: '', status: 'hadir' },
+        { name: 'Dr Afham Naqiuddin Bin Osman', pos: 'Ketua Jabatan Anestesiologi', role: '', status: 'hadir' },
+        { name: 'Dr Muhd Ashraf Bin Ahmad', pos: 'Ketua Jabatan Ginekologi', role: '', status: 'hadir' },
+        { name: 'Dr Izyani Farhana Binti Azmi', pos: 'Ketua Jabatan Psikiatri', role: '', status: 'hadir' },
+        { name: 'Dr (Mr) Asrizuzairudin Bin Muhammad Ali', pos: 'Ketua Jabatan Ortopedik', role: '', status: 'hadir' },
+        { name: 'Dr (Mr) Munawwar Bin Mohd Adnan', pos: 'Ketua Jabatan Pembedahan', role: '', status: 'hadir' },
+        { name: 'Dr Ong Jes Mon', pos: 'Ketua Jabatan Pediatrik', role: '', status: 'hadir' },
+        { name: 'Pn. Fadliza Bt. Mohd Hussein', pos: 'Ketua Jabatan Farmasi', role: 'Setiausaha', status: 'hadir' },
+        { name: 'Cik Jocelyn Hoh Shu Lin', pos: 'Pegawai Farmasi Y/M (Farmasi Pesakit Dalam)', role: '', status: 'hadir' },
+        { name: 'Cik Oi Aun Chyi', pos: 'Pegawai Farmasi Y/M (Farmasi Klinikal)', role: '', status: 'hadir' },
+        { name: 'Cik Lim Say Hoon', pos: 'Pegawai Farmasi Y/M (Farmasi Maklumat Ubat)', role: 'Pencatat minit', status: 'hadir' },
+        { name: 'En Azrie Bin Abdullah', pos: 'Pegawai Farmasi Y/M (Farmasi Logistik)', role: '', status: 'hadir' },
+        { name: 'Puan Goh Fong Ying', pos: 'Pegawai Farmasi Y/M (Farmasi Pesakit Luar)', role: '', status: 'hadir' },
+        { name: 'Puan Baydura Abu Bakar', pos: 'Ketua Penyelia Jururawat', role: '', status: 'hadir' },
+        { name: 'Dr Nursyazana Binti Nazee Mudeen', pos: 'Ketua Jabatan Kecemasan', role: '', status: 'tidak' },
+        { name: 'Dr Fathin Naasiha Binti Omar', pos: 'Ketua Jabatan Radiologi', role: '', status: 'tidak' },
+        { name: 'Samsudin Bin Ahmad', pos: 'Ketua Penyelia Hospital', role: '', status: 'tidak' },
+        { name: 'Dr Amrita Kaur Seera A/P Harapajan Singh', pos: 'Pakar Perubatan Kecemasan mewakili Jabatan Kecemasan', role: '', status: 'turut' },
+        { name: 'Nurul Aini Binti Ahmad', pos: 'Pegawai Farmasi UF12', role: '', status: 'turut' }
+      ];
+    }
+
+    function createBlankTemplateState() {
+      return {
+        meta: {
+          bil: '.../...',
+          tarikh: '.................... (........)',
+          masa: '2.30 petang – .......... petang',
+          tempat: 'Bilik Mesyuarat Utama, Hospital Baling'
+        },
+        members: defaultMembers(),
+        sec1: [
+          { text: 'Pengerusi mengalu-alukan kehadiran semua ahli ke Mesyuarat Jawatankuasa Ubat dan Terapeutik Bilangan ... Tahun .... .' },
+          { text: 'Pengerusi **menegaskan / mengambil maklum** [isi perutusan Pengerusi di sini...].' }
+        ],
+        sec2: [
+          { text: 'Minit mesyuarat Jawatankuasa Ubat Dan Terapeutik Bilangan .../... pada .................... disokong dan disahkan tanpa pindaan. Minit disahkan oleh .................... dan disokong oleh .................... .' }
+        ],
+        sec3Intro: 'Maklum balas minit mesyuarat telah dibentangkan dan mesyuarat mengambil maklum terdapat isu berbangkit daripada minit yang lalu.',
+        sec3Topics: [
+          {
+            title: '[TAJUK PERKARA BERBANGKIT]',
+            ref: '(Para ... Mesyuarat JKU Bil .../...) ',
+            items: [
+              { text: 'Mesyuarat **mengambil maklum** bahawa [isi perkara berbangkit dan maklum balas...].', action: 'Tindakan: [Jabatan / Unit berkaitan]' }
+            ]
+          }
+        ],
+        sec4: [
+          {
+            title: 'PEMBENTANGAN LAPORAN PERBELANJAAN UBAT DAN BUKAN UBAT',
+            items: [
+              { text: 'Mesyuarat **mengambil maklum** [isi laporan perbelanjaan ubat dan bukan ubat...].', action: 'Makluman', subitems: [] }
+            ]
+          },
+          {
+            title: 'PEMBENTANGAN TOP 20 UBAT',
+            items: [
+              { text: 'Mesyuarat **mengambil maklum** [isi pembentangan Top 20 ubat...].', action: 'Makluman', subitems: [] }
+            ]
+          },
+          {
+            title: 'PEMBENTANGAN UBAT HAMPIR LUPUT TARIKH DAN LAMBAT BERGERAK',
+            items: [
+              {
+                text: 'Mesyuarat **mengambil maklum** berkenaan senarai ubat yang hampir tamat tempoh dan lambat bergerak. Sehubungan itu, tindakan tawaran atau pertukaran stok dengan hospital lain perlu dilaksanakan bagi mengoptimumkan penggunaan stok dan mengelakkan pembaziran akibat ubat luput.',
+                action: 'Tindakan: Farmasi Logistik',
+                subitems: []
+              },
+              {
+                text: 'Mesyuarat **dimaklumkan** bahawa [nama ubat & isu penggunaan...].',
+                action: 'Tindakan: [Jabatan / Unit berkaitan]',
+                subitems: [
+                  'Mesyuarat **memutuskan** [keputusan mesyuarat...].'
+                ]
+              }
+            ]
+          }
+        ],
+        table51: [
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' }
+        ],
+        table52: [
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' },
+          { ubat: '', jabatan: '', dipohon: '', diluluskan: '' }
+        ],
+        sec5Notes: [
+          { text: 'Mesyuarat **mengambil maklum** bahawa permulaan rawatan menggunakan ubat kuota hendaklah mematuhi indikasi dan *prescribing restriction* yang telah ditetapkan dalam FUKKM.', action: '' },
+          { text: 'Mesyuarat **mengambil maklum** [catatan tambahan berkaitan ubat kuota jika ada...].', action: 'Makluman / Tindakan: Farmasi OPD' }
+        ],
+        sec6: [
+          { text: 'Mesyuarat **mengambil maklum** kategori permohonan ubat UKK dan ubat sampel bagi tempoh .................... .' },
+          { text: 'Pengerusi **menegaskan** [catatan tambahan jika ada, cth: penggunaan ubat sampel fasiliti perlu mendapat kelulusan daripada JKN dahulu].' }
+        ],
+        sec6Action: 'Makluman',
+        sec7: [
+          { text: 'Mesyuarat **mengambil maklum** pembentangan analisis *Adverse Drug Reaction* (ADR) serta laporan kejadian kesilapan pengubatan (*medication error*) sebenar yang melibatkan sebanyak ... (...) kes di Hospital Baling bagi tempoh .................... .' }
+        ],
+        sec7Action: 'Makluman',
+        sec8: [
+          {
+            title: 'PEMBENTANGAN PEKELILING PINDAAN / TAMBAHAN / PENGEMASKINIAN MAKLUMAT UBAT DALAM FUKKM (BIL .../...)',
+            items: [
+              { text: 'Mesyuarat **mengambil maklum** [isi pembentangan pekeliling FUKKM...].', action: 'Makluman' }
+            ]
+          },
+          {
+            title: '[TAJUK HAL-HAL LAIN]',
+            items: [
+              { text: 'Mesyuarat **memutuskan / mengambil maklum** [isi perbincangan...].', action: 'Tindakan: [Jabatan / Unit berkaitan]' }
+            ]
+          }
+        ],
+        sec9Text: 'Mesyuarat ditangguhkan pada .......... petang / pagi.',
+        sig: [
+          { name: 'Lim Say Hoon', role1: 'Pegawai Farmasi UF14', role2: 'Farmasi Maklumat Ubat', date: '' },
+          { name: 'Fadliza Mohd Hussein', role1: 'Ketua Jabatan Farmasi', role2: 'Hospital Baling', date: '' },
+          { name: 'Dr Selvanaagam Shanmuganathan', role1: 'Pengarah Hospital Baling', role2: '', date: '' }
+        ]
+      };
+    }
+
+    function createSampleBil3State() {
+      const s = createBlankTemplateState();
+      s.meta = {
+        bil: '3/2026',
+        tarikh: '25 November 2026 (Isnin)',
+        masa: '2.30 petang – 4.50 petang',
+        tempat: 'Bilik Mesyuarat Utama, Hospital Baling'
+      };
+      s.sec1 = [
+        { text: 'Pengerusi mengalu-alukan kehadiran semua ahli ke Mesyuarat Jawatankuasa Ubat dan Terapeutik Bilangan 3 Tahun 2026.' },
+        { text: 'Pengerusi **menegaskan** kepentingan mengelakkan pembaziran ubat, khususnya dalam kalangan pesakit yang mempunyai tahap kepatuhan terhadap rawatan yang rendah (*poor medication compliance*).' }
+      ];
+      s.sec2 = [
+        { text: 'Minit mesyuarat Jawatankuasa Ubat Dan Terapeutik Bilangan 2/2026 pada 22 Julai 2026 disokong dan disahkan tanpa pindaan. Minit disahkan oleh Dr Hanisah Binti Taib dan disokong oleh Dr Izyani Farhana Binti Azmi.' }
+      ];
+      s.sec3Topics = [
+        {
+          title: 'UBAT LAMBAT BERGERAK INJEKSI ISOSORBIDE DINITRATE 1MG/ML DAN TAB ERYTHROMYCIN 400MG',
+          ref: '(Para 3.1 & 4.2 Mesyuarat JKU Bil 2/2026)',
+          items: [
+            {
+              text: 'Mesyuarat **mengambil maklum** bahawa Injeksi Isosorbide Dinitrate 1 mg/mL merupakan ubat kategori *slow-moving*. Memandangkan tiada penggunaan ubat tersebut daripada Jabatan Kecemasan dan Jabatan Perubatan, mesyuarat meminta agar tawaran stok dibuat kepada hospital lain yang memerlukan. Hospital Baling diminta untuk mengekalkan stok sebanyak 20 ampul sahaja bagi memenuhi keperluan semasa.',
+              action: 'Tindakan: Farmasi IPD & Logistik'
+            },
+            {
+              text: 'Mesyuarat **mengambil maklum** bahawa Tablet Erythromycin 400 mg merupakan ubat kategori *slow-moving* dengan baki stok sebanyak 1,000 biji dan tarikh luput pada Disember 2026. Sehubungan itu, mesyuarat meminta agar penggunaan Tablet Erythromycin 400 mg dioptimumkan bagi indikasi *prokinetic* dan *preterm premature rupture of membranes* (PPROM), tertakluk kepada kesesuaian klinikal bagi mengelakkan pembaziran stok akibat tamat tempoh.',
+              action: 'Tindakan: Semua Jabatan'
+            }
+          ]
+        }
+      ];
+      s.table51 = [
+        { ubat: 'Travoprost 0.004% & Timolol 0.5% Eye Drop', jabatan: 'Ofthal', dipohon: '1 kuota (Pesara sahaja)', diluluskan: 'Pesara Sahaja' },
+        { ubat: 'Acriflavin 0.1% lotion', jabatan: 'Orthopedik', dipohon: '10 bott', diluluskan: '5 bott' },
+        { ubat: 'Copper 375mm2 Intrauterine Device', jabatan: 'O&G', dipohon: '10 kuota', diluluskan: '10 kuota' }
+      ];
+      s.table52 = [
+        { ubat: 'Eperisone HCL 50mg Tablet', jabatan: 'Orthopedik', dipohon: '20 Kuota', diluluskan: '10 Kuota' },
+        { ubat: 'Empagliflozin 10mg', jabatan: 'Medikal', dipohon: '50 Kuota', diluluskan: '30 Kuota' },
+        { ubat: 'Empagliflozin 25mg', jabatan: 'Medikal', dipohon: '50 Kuota', diluluskan: '30 Kuota' }
+      ];
+      s.sec6 = [
+        { text: 'Mesyuarat **mengambil maklum** kategori permohonan ubat UKK dan ubat sampel Jan-Sept 2026.' },
+        { text: 'Pengerusi **menegaskan** penggunaan ubat sampel fasiliti perlu mendapat kelulusan daripada JKN dahulu.' }
+      ];
+      s.sec7 = [
+        { text: 'Mesyuarat **mengambil maklum** pembentangan analisis *Adverse Drug Reaction* (ADR) serta laporan kejadian kesilapan pengubatan (*medication error*) sebenar yang melibatkan sebanyak empat (4) kes di Hospital Baling bagi tempoh Januari hingga Oktober 2026.' }
+      ];
+      s.sec8 = [
+        {
+          title: 'PEMBENTANGAN PEKELILING PINDAAN / TAMBAHAN / PENGEMASKINIAN MAKLUMAT UBAT DALAM FUKKM (BIL 1 & BIL 2/2026)',
+          items: []
+        },
+        {
+          title: 'CADANGAN PEMANSUHAN UBAT DARI FORMULARI HOSPITAL',
+          items: [
+            { text: 'Mesyuarat **memutuskan** untuk memansuhkan Salmeterol 50 mcg & Fluticasone Propionate 500 mcg (Seretide 50/500) daripada Formulari Hospital berikutan penggunaan yang rendah.', action: '' },
+            { text: 'Mesyuarat **memutuskan** untuk memansuhkan Tablet Chlorpromazine 25 mg berikutan penggunaan yang rendah dan statusnya sebagai item permit import. Tablet Chlorpromazine 100 mg dikekalkan sebagai alternatif.', action: '' },
+            { text: 'Pemansuhan Salmeterol 50 mcg & Fluticasone Propionate 500 mcg (Seretide 50/500) dan Tablet Chlorpromazine 25 mg daripada formulari hospital akan dilaksanakan selepas stok sedia ada habis. Unit Farmasi Pesakit Luar perlu memaklumkan kepada Farmasi Maklumat Ubat sebaik sahaja stok habis bagi tujuan pemansuhan.', action: 'Tindakan: Jabatan Perubatan & Psikiatri, Farmasi OPD & DIS' }
+          ]
+        }
+      ];
+      s.sec9Text = 'Mesyuarat ditangguhkan pada 4.50 petang.';
+      s.sig[0].date = '1/12/2026';
+      s.sig[1].date = '1/12/2026';
+      s.sig[2].date = '1/12/2026';
+      return s;
+    }
+
+    let state = loadState();
+    let activeMode = 'edit';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createBlankTemplateState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const pill = document.getElementById('saveStatus');
+        if (pill) {
+          const now = new Date();
+          pill.textContent = `Disimpan ${now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Parse **bold**, *italic*, and bullet lines "- " / "• "
+    function formatRichText(text) {
+      const lines = String(text ?? '').split('\n');
+      let html = '';
+      let inList = false;
+
+      const formatInline = (line) => {
+        let s = escapeHtml(line);
+        s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        return s;
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(trimmed.slice(2))}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (trimmed === '') {
+            html += '<br/>';
+          } else {
+            html += (html && !html.endsWith('</ul>') && !html.endsWith('<br/>') ? '<br/>' : '') + formatInline(line);
+          }
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function updateField(path, value) {
+      const parts = path.split('.');
+      let obj = state;
+      for (let i = 0; i < parts.length - 1; i++) {
+        obj = obj[parts[i]];
+      }
+      obj[parts[parts.length - 1]] = value;
+      saveState();
+      if (activeMode === 'preview') renderPreview();
+    }
+
+    function applyDatePicker(val) {
+      if (!val) return;
+      const d = new Date(val + 'T00:00:00');
+      const months = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+      const days = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+      const formatted = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} (${days[d.getDay()]})`;
+      state.meta.tarikh = formatted;
+      document.getElementById('metaTarikh').value = formatted;
+      saveState();
+    }
+
+    function wrapSelection(textareaId, prefix, suffix) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const sel = ta.value.substring(start, end) || 'teks';
+      const next = ta.value.substring(0, start) + prefix + sel + suffix + ta.value.substring(end);
+      ta.value = next;
+      ta.dispatchEvent(new Event('input'));
+      ta.focus();
+      ta.setSelectionRange(start + prefix.length, start + prefix.length + sel.length);
+    }
+
+    function insertTextAtCursor(textareaId, snippet) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const next = ta.value.substring(0, start) + snippet + ta.value.substring(end);
+      ta.value = next;
+      ta.dispatchEvent(new Event('input'));
+      ta.focus();
+      ta.setSelectionRange(start + snippet.length, start + snippet.length);
+    }
+
+    function formatToolbarHtml(taId) {
+      return `
+        <div class="format-tools">
+          <button type="button" class="fmt-btn" onclick="wrapSelection('${taId}','**','**')" title="Tebalkan teks dipilih"><strong>B</strong></button>
+          <button type="button" class="fmt-btn" onclick="wrapSelection('${taId}','*','*')" title="Condongkan teks dipilih"><em>I</em></button>
+          <button type="button" class="fmt-btn" onclick="insertTextAtCursor('${taId}','**mengambil maklum** ')">+ mengambil maklum</button>
+          <button type="button" class="fmt-btn" onclick="insertTextAtCursor('${taId}','**dimaklumkan** ')">+ dimaklumkan</button>
+          <button type="button" class="fmt-btn" onclick="insertTextAtCursor('${taId}','**memutuskan** ')">+ memutuskan</button>
+        </div>
+      `;
+    }
+
+    /* RENDER EDITOR */
+    function renderAllEditor() {
+      document.getElementById('metaBil').value = state.meta.bil || '';
+      document.getElementById('metaTarikh').value = state.meta.tarikh || '';
+      document.getElementById('metaMasa').value = state.meta.masa || '';
+      document.getElementById('metaTempat').value = state.meta.tempat || '';
+
+      renderAttendance();
+      renderSimpleSection('sec1', 'sec1Body', '1', false);
+      renderSimpleSection('sec2', 'sec2Body', '2', false);
+
+      document.getElementById('sec3Intro').value = state.sec3Intro || '';
+      renderSec3Topics();
+      renderSec4();
+
+      renderQuotaTable('table51', 'table51Body');
+      renderQuotaTable('table52', 'table52Body');
+      renderSimpleSection('sec5Notes', 'sec5NotesBody', '5.1', true);
+
+      renderSimpleSection('sec6', 'sec6Body', '6', false);
+      document.getElementById('sec6Action').value = state.sec6Action || '';
+
+      renderSimpleSection('sec7', 'sec7Body', '7', false);
+      document.getElementById('sec7Action').value = state.sec7Action || '';
+
+      renderSec8();
+
+      document.getElementById('sec9Text').value = state.sec9Text || '';
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`sig${i + 1}Name`).value = state.sig[i].name || '';
+        document.getElementById(`sig${i + 1}Role1`).value = state.sig[i].role1 || '';
+        document.getElementById(`sig${i + 1}Role2`).value = state.sig[i].role2 || '';
+        document.getElementById(`sig${i + 1}Date`).value = state.sig[i].date || '';
+      }
+    }
+
+    function renderAttendance() {
+      const hadirCount = state.members.filter(m => m.status === 'hadir').length;
+      const turutCount = state.members.filter(m => m.status === 'turut').length;
+      const tidakCount = state.members.filter(m => m.status === 'tidak').length;
+
+      document.getElementById('attSummary').innerHTML = `
+        <span class="badge badge-hadir">Hadir: ${hadirCount}</span>
+        <span class="badge badge-turut">Turut Hadir: ${turutCount}</span>
+        <span class="badge badge-tidak">Tidak Hadir: ${tidakCount}</span>
+      `;
+
+      const list = document.getElementById('attList');
+      list.innerHTML = state.members.map((m, idx) => `
+        <div class="att-row">
+          <div class="att-num">${idx + 1}.</div>
+          <input type="text" value="${escapeHtml(m.name)}" placeholder="Nama Ahli" oninput="updateField('members.${idx}.name', this.value)" />
+          <input type="text" value="${escapeHtml(m.pos)}" placeholder="Jawatan" oninput="updateField('members.${idx}.pos', this.value)" />
+          <input type="text" value="${escapeHtml(m.role)}" placeholder="Peranan (cth: Pengerusi)" oninput="updateField('members.${idx}.role', this.value)" />
+          <div class="status-group">
+            <button type="button" class="status-btn ${m.status === 'hadir' ? 'active-hadir' : ''}" onclick="setMemberStatus(${idx}, 'hadir')">Hadir</button>
+            <button type="button" class="status-btn ${m.status === 'turut' ? 'active-turut' : ''}" onclick="setMemberStatus(${idx}, 'turut')">Turut Hadir</button>
+            <button type="button" class="status-btn ${m.status === 'tidak' ? 'active-tidak' : ''}" onclick="setMemberStatus(${idx}, 'tidak')">Tidak Hadir</button>
+          </div>
+          <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeMember(${idx})" title="Padam ahli">Padam</button>
+        </div>
+      `).join('');
+    }
+
+    function setMemberStatus(idx, status) {
+      state.members[idx].status = status;
+      saveState();
+      renderAttendance();
+    }
+
+    function addMember(status) {
+      state.members.push({ name: '', pos: '', role: '', status });
+      saveState();
+      renderAttendance();
+    }
+
+    function removeMember(idx) {
+      state.members.splice(idx, 1);
+      saveState();
+      renderAttendance();
+    }
+
+    function renderSimpleSection(key, containerId, prefix, withAction) {
+      const container = document.getElementById(containerId);
+      const items = state[key];
+      container.innerHTML = items.map((item, idx) => {
+        const taId = `${key}_ta_${idx}`;
+        const numLabel = `${prefix}.${idx + 1}.`;
+        return `
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-label">${numLabel}</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                ${formatToolbarHtml(taId)}
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSimpleItem('${key}', ${idx})">Padam</button>
+              </div>
+            </div>
+            <textarea id="${taId}" oninput="updateField('${key}.${idx}.text', this.value)">${escapeHtml(item.text)}</textarea>
+            ${withAction ? `
+              <div class="field" style="margin-top:6px; margin-bottom:0;">
+                <label>Tindakan / Makluman (opsyenal)</label>
+                <input type="text" value="${escapeHtml(item.action || '')}" oninput="updateField('${key}.${idx}.action', this.value)" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSimpleItem(key) {
+      state[key].push({ text: '', action: '' });
+      saveState();
+      renderAllEditor();
+    }
+
+    function removeSimpleItem(key, idx) {
+      state[key].splice(idx, 1);
+      saveState();
+      renderAllEditor();
+    }
+
+    /* Section 3 Topics */
+    function renderSec3Topics() {
+      const container = document.getElementById('sec3Topics');
+      container.innerHTML = state.sec3Topics.map((topic, tIdx) => {
+        const subNum = `3.${tIdx + 2}`;
+        const itemsHtml = topic.items.map((it, iIdx) => {
+          const taId = `sec3_${tIdx}_${iIdx}`;
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-label">${subNum}.${iIdx + 1}.</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${formatToolbarHtml(taId)}
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec3Item(${tIdx}, ${iIdx})">Padam</button>
+                </div>
+              </div>
+              <textarea id="${taId}" oninput="updateField('sec3Topics.${tIdx}.items.${iIdx}.text', this.value)">${escapeHtml(it.text)}</textarea>
+              <div class="field" style="margin-top:6px; margin-bottom:0;">
+                <label>Tindakan / Makluman</label>
+                <input type="text" value="${escapeHtml(it.action || '')}" oninput="updateField('sec3Topics.${tIdx}.items.${iIdx}.action', this.value)" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>${subNum}. Tajuk Perkara Berbangkit</strong>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-add btn-sm" onclick="addSec3Item(${tIdx})">+ Tambah Perenggan (${subNum}.x)</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec3Topic(${tIdx})">Padam Tajuk</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Tajuk (Huruf Besar / Bergaris)</label>
+                <input type="text" value="${escapeHtml(topic.title)}" oninput="updateField('sec3Topics.${tIdx}.title', this.value)" />
+              </div>
+              <div class="field">
+                <label>Rujukan Para Minit Lalu</label>
+                <input type="text" value="${escapeHtml(topic.ref)}" oninput="updateField('sec3Topics.${tIdx}.ref', this.value)" />
+              </div>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSec3Topic() {
+      state.sec3Topics.push({
+        title: '[TAJUK PERKARA BERBANGKIT]',
+        ref: '(Para ... Mesyuarat JKU Bil .../...) ',
+        items: [{ text: 'Mesyuarat **mengambil maklum** bahawa ...', action: 'Tindakan: [Unit berkaitan]' }]
+      });
+      saveState();
+      renderSec3Topics();
+    }
+    function removeSec3Topic(tIdx) { state.sec3Topics.splice(tIdx, 1); saveState(); renderSec3Topics(); }
+    function addSec3Item(tIdx) { state.sec3Topics[tIdx].items.push({ text: '', action: '' }); saveState(); renderSec3Topics(); }
+    function removeSec3Item(tIdx, iIdx) { state.sec3Topics[tIdx].items.splice(iIdx, 1); saveState(); renderSec3Topics(); }
+
+    /* Section 4 */
+    function renderSec4() {
+      const container = document.getElementById('sec4Body');
+      container.innerHTML = state.sec4.map((sub, sIdx) => {
+        const subNum = `4.${sIdx + 1}`;
+        const itemsHtml = sub.items.map((it, iIdx) => {
+          const taId = `sec4_${sIdx}_${iIdx}`;
+          const subitemsHtml = (it.subitems || []).map((si, siIdx) => {
+            const siTaId = `sec4_si_${sIdx}_${iIdx}_${siIdx}`;
+            return `
+              <div class="item-box" style="margin-left:20px; background:#f8fafc;">
+                <div class="item-top">
+                  <span class="item-label">${subNum}.${iIdx + 1}.${siIdx + 1}.</span>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    ${formatToolbarHtml(siTaId)}
+                    <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec4Nested(${sIdx}, ${iIdx}, ${siIdx})">Padam</button>
+                  </div>
+                </div>
+                <textarea id="${siTaId}" oninput="updateField('sec4.${sIdx}.items.${iIdx}.subitems.${siIdx}', this.value)">${escapeHtml(si)}</textarea>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-label">${subNum}.${iIdx + 1}.</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${formatToolbarHtml(taId)}
+                  <button type="button" class="btn btn-add btn-sm" onclick="addSec4Nested(${sIdx}, ${iIdx})">+ Sub (${subNum}.${iIdx + 1}.x)</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec4Item(${sIdx}, ${iIdx})">Padam</button>
+                </div>
+              </div>
+              <textarea id="${taId}" oninput="updateField('sec4.${sIdx}.items.${iIdx}.text', this.value)">${escapeHtml(it.text)}</textarea>
+              ${subitemsHtml}
+              <div class="field" style="margin-top:6px; margin-bottom:0;">
+                <label>Tindakan / Makluman</label>
+                <input type="text" value="${escapeHtml(it.action || '')}" oninput="updateField('sec4.${sIdx}.items.${iIdx}.action', this.value)" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>${subNum}.</strong>
+              <input type="text" style="flex:1; margin:0 8px;" value="${escapeHtml(sub.title)}" oninput="updateField('sec4.${sIdx}.title', this.value)" />
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-add btn-sm" onclick="addSec4Item(${sIdx})">+ Tambah Item (${subNum}.x)</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec4Sub(${sIdx})">Padam Tajuk</button>
+              </div>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSec4Sub() { state.sec4.push({ title: '[TAJUK PEMBENTANGAN]', items: [{ text: '', action: 'Makluman', subitems: [] }] }); saveState(); renderSec4(); }
+    function removeSec4Sub(sIdx) { state.sec4.splice(sIdx, 1); saveState(); renderSec4(); }
+    function addSec4Item(sIdx) { state.sec4[sIdx].items.push({ text: '', action: '', subitems: [] }); saveState(); renderSec4(); }
+    function removeSec4Item(sIdx, iIdx) { state.sec4[sIdx].items.splice(iIdx, 1); saveState(); renderSec4(); }
+    function addSec4Nested(sIdx, iIdx) {
+      if (!state.sec4[sIdx].items[iIdx].subitems) state.sec4[sIdx].items[iIdx].subitems = [];
+      state.sec4[sIdx].items[iIdx].subitems.push('');
+      saveState();
+      renderSec4();
+    }
+    function removeSec4Nested(sIdx, iIdx, siIdx) { state.sec4[sIdx].items[iIdx].subitems.splice(siIdx, 1); saveState(); renderSec4(); }
+
+    /* Section 5 Tables */
+    function renderQuotaTable(key, tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      const rows = state[key];
+      tbody.innerHTML = rows.map((row, idx) => `
+        <tr>
+          <td style="text-align:center; font-weight:700; padding-top:12px;">${idx + 1}</td>
+          <td><textarea oninput="updateField('${key}.${idx}.ubat', this.value)" placeholder="Nama ubat &amp; kekuatan">${escapeHtml(row.ubat)}</textarea></td>
+          <td><textarea oninput="updateField('${key}.${idx}.jabatan', this.value)" placeholder="Jabatan">${escapeHtml(row.jabatan)}</textarea></td>
+          <td><textarea oninput="updateField('${key}.${idx}.dipohon', this.value)" placeholder="Kuota dipohon">${escapeHtml(row.dipohon)}</textarea></td>
+          <td><textarea oninput="updateField('${key}.${idx}.diluluskan', this.value)" placeholder="Keputusan / kuota">${escapeHtml(row.diluluskan)}</textarea></td>
+          <td style="text-align:center; padding-top:10px;">
+            <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeQuotaRow('${key}', ${idx})">Padam</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addQuotaRow(key) {
+      state[key].push({ ubat: '', jabatan: '', dipohon: '', diluluskan: '' });
+      saveState();
+      renderQuotaTable(key, key === 'table51' ? 'table51Body' : 'table52Body');
+    }
+
+    function removeQuotaRow(key, idx) {
+      state[key].splice(idx, 1);
+      saveState();
+      renderQuotaTable(key, key === 'table51' ? 'table51Body' : 'table52Body');
+    }
+
+    /* Section 8 */
+    function renderSec8() {
+      const container = document.getElementById('sec8Body');
+      container.innerHTML = state.sec8.map((topic, tIdx) => {
+        const subNum = `8.${tIdx + 1}`;
+        const itemsHtml = topic.items.map((it, iIdx) => {
+          const taId = `sec8_${tIdx}_${iIdx}`;
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <span class="item-label">${subNum}.${iIdx + 1}.</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${formatToolbarHtml(taId)}
+                  <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec8Item(${tIdx}, ${iIdx})">Padam</button>
+                </div>
+              </div>
+              <textarea id="${taId}" oninput="updateField('sec8.${tIdx}.items.${iIdx}.text', this.value)">${escapeHtml(it.text)}</textarea>
+              <div class="field" style="margin-top:6px; margin-bottom:0;">
+                <label>Tindakan / Makluman (opsyenal)</label>
+                <input type="text" value="${escapeHtml(it.action || '')}" oninput="updateField('sec8.${tIdx}.items.${iIdx}.action', this.value)" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="sub-block">
+            <div class="sub-block-header">
+              <strong>${subNum}.</strong>
+              <input type="text" style="flex:1; margin:0 8px;" value="${escapeHtml(topic.title)}" oninput="updateField('sec8.${tIdx}.title', this.value)" />
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-add btn-sm" onclick="addSec8Item(${tIdx})">+ Tambah Item (${subNum}.x)</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" onclick="removeSec8Topic(${tIdx})">Padam Tajuk</button>
+              </div>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSec8Topic() { state.sec8.push({ title: '[TAJUK HAL-HAL LAIN]', items: [{ text: '', action: 'Makluman' }] }); saveState(); renderSec8(); }
+    function removeSec8Topic(tIdx) { state.sec8.splice(tIdx, 1); saveState(); renderSec8(); }
+    function addSec8Item(tIdx) { state.sec8[tIdx].items.push({ text: '', action: '' }); saveState(); renderSec8(); }
+    function removeSec8Item(tIdx, iIdx) { state.sec8[tIdx].items.splice(iIdx, 1); saveState(); renderSec8(); }
+
+    /* RENDER EXACT A4 PRINT PREVIEW */
+    function renderAttendanceGroup(title, list, showRole) {
+      if (!list.length) return '';
+      return `
+        <div class="doc-att-heading">${title}</div>
+        ${list.map((m, idx) => `
+          <div class="doc-att-item">
+            <div class="doc-att-num">${idx + 1}.</div>
+            <div class="doc-att-main">
+              <div class="doc-att-line1">
+                <span>${escapeHtml(m.name)}</span>
+                ${showRole || m.role ? `<span class="doc-att-role">${escapeHtml(m.role)}</span>` : ''}
+              </div>
+              <div>${escapeHtml(m.pos)}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderPreview() {
+      const hadir = state.members.filter(m => m.status === 'hadir');
+      const turut = state.members.filter(m => m.status === 'turut');
+      const tidak = state.members.filter(m => m.status === 'tidak');
+
+      const quotaTableHtml = (title, col4Title, rows) => `
+        <div class="doc-table-title">${title}</div>
+        <table class="doc-quota-table">
+          <thead>
+            <tr>
+              <th style="width:7%;">Bil</th>
+              <th style="width:37%;">Nama Ubat</th>
+              <th style="width:18%;">Jabatan Memohon</th>
+              <th style="width:20%;">${col4Title}</th>
+              <th style="width:18%;">Kuota Diluluskan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${formatRichText(r.ubat)}</td>
+                <td style="text-align:center;">${formatRichText(r.jabatan)}</td>
+                <td style="text-align:center;">${formatRichText(r.dipohon)}</td>
+                <td style="text-align:center;">${formatRichText(r.diluluskan)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      const html = `
+        <table class="print-frame">
+          <thead><tr><td><div class="print-frame-spacer"></div></td></tr></thead>
+          <tfoot><tr><td><div class="print-frame-spacer"></div></td></tr></tfoot>
+          <tbody><tr><td>
+            <div class="doc-title">
+              MINIT MESYUARAT JAWATANKUASA UBAT DAN TERAPEUTIK<br/>
+              BIL ${escapeHtml(state.meta.bil)} HOSPITAL BALING, KEDAH DARUL AMAN
+            </div>
+
+            <table class="doc-meta">
+              <tr><td>Tarikh</td><td>:</td><td>${escapeHtml(state.meta.tarikh)}</td></tr>
+              <tr><td>Masa</td><td>:</td><td>${escapeHtml(state.meta.masa)}</td></tr>
+              <tr><td>Tempat</td><td>:</td><td>${escapeHtml(state.meta.tempat)}</td></tr>
+            </table>
+            <hr class="doc-hr" />
+
+            ${renderAttendanceGroup('HADIR', hadir, true)}
+            ${renderAttendanceGroup('TURUT HADIR', turut, false)}
+            ${renderAttendanceGroup('TIDAK HADIR DENGAN MAAF', tidak, false)}
+          </td></tr></tbody>
+        </table>
+
+        <div class="print-frame-agenda">
+        <table class="print-frame">
+          <thead><tr><td><div class="print-frame-spacer"></div></td></tr></thead>
+          <tfoot><tr><td><div class="print-frame-spacer"></div></td></tr></tfoot>
+          <tbody><tr><td>
+            <div class="doc-agenda-title">AGENDA MESYUARAT</div>
+
+            <!-- 1 -->
+            <div class="doc-sec"><div class="doc-sec-num">1.</div><div class="doc-sec-text">PERUTUSAN PENGERUSI</div></div>
+            ${state.sec1.map((it, i) => `
+              <div class="doc-p-row"><div class="doc-p-num">1.${i + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+            `).join('')}
+
+            <!-- 2 -->
+            <div class="doc-sec"><div class="doc-sec-num">2.</div><div class="doc-sec-text">PENGESAHAN MINIT MESYUARAT</div></div>
+            ${state.sec2.map((it, i) => `
+              <div class="doc-p-row"><div class="doc-p-num">2.${i + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+            `).join('')}
+
+            <!-- 3 -->
+            <div class="doc-sec"><div class="doc-sec-num">3.</div><div class="doc-sec-text">PERKARA BERBANGKIT DAN MAKLUM BALAS</div></div>
+            <div class="doc-p-row"><div class="doc-p-num">3.1.</div><div class="doc-p-body">${formatRichText(state.sec3Intro)}</div></div>
+            ${state.sec3Topics.map((tp, tIdx) => {
+              const n = `3.${tIdx + 2}`;
+              return `
+                <div class="doc-subsec">
+                  <div class="doc-subsec-num">${n}.</div>
+                  <div class="doc-subsec-text">
+                    <span style="text-decoration:underline;">${escapeHtml(tp.title)}</span>
+                    ${tp.ref ? `<div class="doc-subsec-ref">${escapeHtml(tp.ref)}</div>` : ''}
+                  </div>
+                </div>
+                ${tp.items.map((it, iIdx) => `
+                  <div class="doc-p-row lvl2"><div class="doc-p-num">${n}.${iIdx + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+                  ${it.action ? `<div class="doc-tindakan">${escapeHtml(it.action)}</div>` : ''}
+                `).join('')}
+              `;
+            }).join('')}
+
+            <!-- 4 -->
+            <div class="doc-sec"><div class="doc-sec-num">4.</div><div class="doc-sec-text">PERBINCANGAN DAN PEMBENTANGAN</div></div>
+            ${state.sec4.map((sub, sIdx) => {
+              const n = `4.${sIdx + 1}`;
+              return `
+                <div class="doc-subsec"><div class="doc-subsec-num">${n}.</div><div class="doc-subsec-text">${escapeHtml(sub.title)}</div></div>
+                ${sub.items.map((it, iIdx) => `
+                  <div class="doc-p-row lvl2"><div class="doc-p-num">${n}.${iIdx + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+                  ${(it.subitems || []).map((si, siIdx) => `
+                    <div class="doc-p-row lvl3"><div class="doc-p-num">${n}.${iIdx + 1}.${siIdx + 1}.</div><div class="doc-p-body">${formatRichText(si)}</div></div>
+                  `).join('')}
+                  ${it.action ? `<div class="doc-tindakan">${escapeHtml(it.action)}</div>` : ''}
+                `).join('')}
+              `;
+            }).join('')}
+
+            <!-- 5 -->
+            <div class="doc-sec"><div class="doc-sec-num">5.</div><div class="doc-sec-text">PERMOHONAN UBAT BARU &amp; PERTAMBAHAN UBAT KUOTA</div></div>
+            ${quotaTableHtml('5.1 PERMOHONAN UBAT BARU', 'Kuota Dipohon', state.table51)}
+            ${quotaTableHtml('5.2 PERMOHONAN PERTAMBAHAN KUOTA', 'Pertambahan Kuota Dipohon', state.table52)}
+            ${state.sec5Notes.map((it, iIdx) => `
+              <div class="doc-p-row lvl2"><div class="doc-p-num">5.1.${iIdx + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+              ${it.action ? `<div class="doc-tindakan">${escapeHtml(it.action)}</div>` : ''}
+            `).join('')}
+
+            <!-- 6 -->
+            <div class="doc-sec"><div class="doc-sec-num">6.</div><div class="doc-sec-text">PEMBENTANGAN PERMOHONAN UBAT KELULUSAN KHAS (UKK) &amp; UBAT SAMPEL</div></div>
+            ${state.sec6.map((it, i) => `
+              <div class="doc-p-row"><div class="doc-p-num">6.${i + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+            `).join('')}
+            ${state.sec6Action ? `<div class="doc-tindakan">${escapeHtml(state.sec6Action)}</div>` : ''}
+
+            <!-- 7 -->
+            <div class="doc-sec"><div class="doc-sec-num">7.</div><div class="doc-sec-text">PEMBENTANGAN ADVERSE DRUG REACTION (ADR) &amp; MEDICATION ERROR</div></div>
+            ${state.sec7.map((it, i) => `
+              <div class="doc-p-row"><div class="doc-p-num">7.${i + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+            `).join('')}
+            ${state.sec7Action ? `<div class="doc-tindakan">${escapeHtml(state.sec7Action)}</div>` : ''}
+
+            <!-- 8 -->
+            <div class="doc-sec"><div class="doc-sec-num">8.</div><div class="doc-sec-text">HAL-HAL LAIN</div></div>
+            ${state.sec8.map((tp, tIdx) => {
+              const n = `8.${tIdx + 1}`;
+              return `
+                <div class="doc-subsec"><div class="doc-subsec-num">${n}.</div><div class="doc-subsec-text">${escapeHtml(tp.title)}</div></div>
+                ${tp.items.map((it, iIdx) => `
+                  <div class="doc-p-row lvl2"><div class="doc-p-num">${n}.${iIdx + 1}.</div><div class="doc-p-body">${formatRichText(it.text)}</div></div>
+                  ${it.action ? `<div class="doc-tindakan">${escapeHtml(it.action)}</div>` : ''}
+                `).join('')}
+              `;
+            }).join('')}
+
+            <!-- 9 -->
+            <div class="doc-sec"><div class="doc-sec-num">9.</div><div class="doc-sec-text">PENANGGUHAN MESYUARAT</div></div>
+            <div class="doc-penangguhan">${escapeHtml(state.sec9Text)}</div>
+
+            <!-- SIGNATURE BOX -->
+            <table class="doc-sig-table">
+              <tr>
+                <td class="doc-sig-top">
+                  <strong>Disediakan oleh:</strong>
+                  <div class="doc-sig-space"></div>
+                  <div>${escapeHtml(state.sig[0].name)}</div>
+                  <div>${escapeHtml(state.sig[0].role1)}</div>
+                  <div>${escapeHtml(state.sig[0].role2)}</div>
+                </td>
+                <td class="doc-sig-top">
+                  <strong>Disemak oleh:</strong>
+                  <div class="doc-sig-space"></div>
+                  <div>${escapeHtml(state.sig[1].name)}</div>
+                  <div>${escapeHtml(state.sig[1].role1)}</div>
+                  <div>${escapeHtml(state.sig[1].role2)}</div>
+                </td>
+                <td class="doc-sig-top">
+                  <strong>Disahkan oleh:</strong>
+                  <div class="doc-sig-space"></div>
+                  <div>${escapeHtml(state.sig[2].name)}</div>
+                  <div>${escapeHtml(state.sig[2].role1)}</div>
+                  <div>${escapeHtml(state.sig[2].role2)}</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="doc-sig-date">Tarikh: ${escapeHtml(state.sig[0].date)}</td>
+                <td class="doc-sig-date">Tarikh: ${escapeHtml(state.sig[1].date)}</td>
+                <td class="doc-sig-date">Tarikh: ${escapeHtml(state.sig[2].date)}</td>
+              </tr>
+            </table>
+          </td></tr></tbody>
+        </table>
+        </div>
+      `;
+
+      document.getElementById('docSheet').innerHTML = html;
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      const editWrap = document.getElementById('editorWrapper');
+      const prevWrap = document.getElementById('previewWrapper');
+      const btnE = document.getElementById('btnModeEdit');
+      const btnP = document.getElementById('btnModePreview');
+
+      if (mode === 'preview') {
+        renderPreview();
+        editWrap.classList.add('hidden');
+        prevWrap.classList.add('active');
+        btnE.classList.remove('active');
+        btnP.classList.add('active');
+      } else {
+        prevWrap.classList.remove('active');
+        editWrap.classList.remove('hidden');
+        btnP.classList.remove('active');
+        btnE.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function printAsPdf() {
+      renderPreview();
+      const prevMode = activeMode;
+      setMode('preview');
+      setTimeout(() => {
+        window.print();
+        if (prevMode === 'edit') {
+          // Stay on preview or return; leaving on preview lets user verify immediately
+        }
+      }, 150);
+    }
+
+    function loadTemplateBlank() {
+      if (!confirm('Reset semua kandungan kepada templat kosong? (Senarai ahli dikekalkan)')) return;
+      state = createBlankTemplateState();
+      saveState();
+      renderAllEditor();
+      if (activeMode === 'preview') renderPreview();
+    }
+
+    function loadSampleBil3() {
+      if (!confirm('Muatkan contoh kandungan daripada Minit Mesyuarat JKU Bil 3/2026?')) return;
+      state = createSampleBil3State();
+      saveState();
+      renderAllEditor();
+      if (activeMode === 'preview') renderPreview();
+    }
+
+    function exportJsonFile() {
+      const safeBil = (state.meta.bil || 'Templat').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Minit_JKU_${safeBil}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.meta || !parsed.members) throw new Error('Format fail tidak sah');
+          state = parsed;
+          saveState();
+          renderAllEditor();
+          if (activeMode === 'preview') renderPreview();
+          alert('Fail minit mesyuarat berjaya dimuatkan!');
+        } catch (err) {
+          alert('Gagal membuka fail: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Initialize
+    renderAllEditor();
+    renderPreview();
+    window.addEventListener('beforeprint', renderPreview);
+  </script>
+</body>
+</html>
